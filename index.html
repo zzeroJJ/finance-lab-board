@@ -197,10 +197,12 @@ function renderSleeve(el, rows) {
   el.appendChild(box);
 }
 
-function renderFrontier(el, rows) {
+function renderFrontier(el, cfg, rows) {
   if (!rows.length) return;
   const order = { strategy: 0, c0: 1, benchmark: 2 };
-  const sorted = rows.slice().sort((a, b) =>
+  const shown = rows.filter(r => cfg.drop.indexOf(r.book) === -1);
+  if (!shown.length) return;
+  const sorted = shown.slice().sort((a, b) =>
     (order[(a.kind || "").toLowerCase()] ?? 3) - (order[(b.kind || "").toLowerCase()] ?? 3) ||
     (Number(b.cagr) || 0) - (Number(a.cagr) || 0));
 
@@ -405,7 +407,7 @@ async function loadBook(id) {
 
   try {
     const f = await getCSV(cfg.frontier);
-    renderFrontier(frontierHost, f.rows);
+    renderFrontier(frontierHost, cfg, f.rows);
   } catch (e) {
     frontierHost.innerHTML = '<div class="empty">프론티어 표 없음: ' + cfg.frontier + "</div>";
   }
