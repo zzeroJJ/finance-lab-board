@@ -132,8 +132,8 @@ function daysBetween(iso) {
   return Math.round((Date.now() - Date.parse(iso + "T00:00:00Z")) / 86400000);
 }
 
-function renderTable(id, cfg, head, rows) {
-  const el = document.getElementById(id);
+function renderTable(meta, host, cfg, head, rows) {
+  const el = host;
   const cols = head.filter(h => FIXED.indexOf(h) === -1);
   const shown = rows.filter(r => cfg.drop.indexOf(r.book) === -1);
   const first = rows[0];
@@ -144,8 +144,9 @@ function renderTable(id, cfg, head, rows) {
   if (first.applies_from) bits.push("적용 " + first.applies_from);
   const gap = daysBetween(first.asof || first.decision_date);
   if (gap !== null) bits.push('<span class="' + (gap > 40 ? "stale" : "") + '">' + gap + "일 지남</span>");
-  el.querySelector(".meta").innerHTML = bits.join(" · ");
+  meta.innerHTML = bits.join(" · ");
 
+  el.innerHTML = "";
   const t = document.createElement("table");
   t.innerHTML = "<thead><tr><th>책</th>" +
     cols.map(c => "<th>" + (cfg.tickers[c] || c) + "</th>").join("") + "</tr></thead>";
@@ -165,8 +166,7 @@ function renderTable(id, cfg, head, rows) {
   el.appendChild(t);
 }
 
-function renderSleeve(id, rows) {
-  const el = document.getElementById(id);
+function renderSleeve(el, rows) {
   if (!rows.length) return;
   const gross = rows.reduce((s, r) => s + Math.abs(Number(r.w_book) || 0), 0);
   const items = rows.map(r => {
@@ -197,8 +197,7 @@ function renderSleeve(id, rows) {
   el.appendChild(box);
 }
 
-function renderFrontier(id, rows) {
-  const el = document.getElementById(id);
+function renderFrontier(el, rows) {
   if (!rows.length) return;
   const order = { strategy: 0, c0: 1, benchmark: 2 };
   const sorted = rows.slice().sort((a, b) =>
@@ -222,7 +221,7 @@ function renderFrontier(id, rows) {
       "<td>" + (KIND[kind] || r.kind || "") + "</td>" +
       '<td class="' + (cagr < 0 ? "neg" : "") + '">' + (isFinite(cagr) ? (cagr * 100).toFixed(1) + "%" : "") + "</td>" +
       '<td class="' + (mdd < 0 ? "neg" : "") + '">' + (isFinite(mdd) ? (mdd * 100).toFixed(1) + "%" : "") + "</td>" +
-      "<td>" + (isFinite(cal) ? cal.toFixed(2) : "") + "</td>" +
+      "<td>" + (r.calmar !== "" && isFinite(cal) ? cal.toFixed(2) : "") + "</td>" +
       "<td>" + [(r.start || "").slice(0, 7), (r.end || "").slice(0, 7)].filter(Boolean).join("~") + "</td>";
     tb.appendChild(tr);
   });
@@ -341,10 +340,8 @@ function winLabel(pts) {
   return ym(a) + "~" + ym(b);
 }
 
-function renderCharts(id, cfg, rows) {
-  const el = document.getElementById(id);
-  const host = document.createElement("div");
-  el.appendChild(host);
+function renderCharts(el, cfg, rows) {
+  const host = el;
 
   const lines = [];
   cfg.strat.forEach((s, i) => {
@@ -381,36 +378,43 @@ async function getCSV(path) {
 async function loadBook(id) {
   const cfg = BOOKS[id];
   const el = document.getElementById(id);
-
-  if (cfg.sleeve) {
-    try {
-      const s = await getCSV(cfg.sleeve);
-      renderSleeve(id, s.rows);
-    } catch (e) {
-      el.insertAdjacentHTML("beforeend", '<div class="empty">ALT 구성 파일 없음: ' + cfg.sleeve + "</div>");
-    }
-  }
-
-  try {
-    const eq = await getCSV(cfg.equity);
-    renderCharts(id, cfg, eq.rows);
-  } catch (e) {
-    el.insertAdjacentHTML("beforeend", '<div class="empty">백테스트 곡선 없음: ' + cfg.equity + "</div>");
-  }
-
-  try {
-    const f = await getCSV(cfg.frontier);
-    renderFrontier(id, f.rows);
-  } catch (e) {
-    el.insertAdjacentHTML("beforeend", '<div class="empty">프론티어 표 없음: ' + cfg.frontier + "</div>");
-  }
+  const meta = el.querySelector(".meta");
+  const mk = () => {
+    const d = document.createElement("div");
+    el.appendChild(d);
+    return d;
+  };
+  const tableHost = mk(), sleeveHost = mk(), frontierHost = mk(), chartHost = mk();
 
   try {
     const w = await getCSV(cfg.file);
     if (!w.rows.length) throw new Error("행이 없음");
-    renderTable(id, cfg, w.head, w.rows);
+    renderTable(meta, tableHost, cfg, w.head, w.rows);
   } catch (e) {
-    el.querySelector(".meta").innerHTML = '<span class="err">' + cfg.file + " 읽기 실패: " + e.message + "</span>";
+    meta.innerHTML = '<span class="err">' + cfg.file + " 읽기 실패: " + e.message + "</span>";
+  }
+
+  if (cfg.sleeve) {
+    try {
+      const s = await getCSV(cfg.sleeve);
+      renderSleeve(sleeveHost, s.rows);
+    } catch (e) {
+      sleeveHost.innerHTML = '<div class="empty">ALT 구성 파일 없음: ' + cfg.sleeve + "</div>";
+    }
+  }
+
+  try {
+    const f = await getCSV(cfg.frontier);
+    renderFrontier(frontierHost, f.rows);
+  } catch (e) {
+    frontierHost.innerHTML = '<div class="empty">프론티어 표 없음: ' + cfg.frontier + "</div>";
+  }
+
+  try {
+    const eq = await getCSV(cfg.equity);
+    renderCharts(chartHost, cfg, eq.rows);
+  } catch (e) {
+    chartHost.innerHTML = '<div class="empty">백테스트 곡선 없음: ' + cfg.equity + "</div>";
   }
 }
 
