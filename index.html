@@ -73,7 +73,11 @@ function sumAbs(row, cols) {
 
 function longSum(row, cols) {
   let g = 0;
-  cols.forEach(c => { const v = num(row[c]); if (v !== null && !isNaN(v) && v > 0) g += v; });
+  cols.forEach(c => {
+    if (/^cash$/i.test(c)) return;
+    const v = num(row[c]);
+    if (v !== null && !isNaN(v) && v > 0) g += v;
+  });
   return g;
 }
 
@@ -109,7 +113,9 @@ function render(id, rows, head, info) {
   m.innerHTML = bits.join(" · ");
 
   const t = document.createElement("table");
-  t.innerHTML = "<thead><tr><th>책</th><th>배율</th><th>총노출 Σ|w|</th><th>순노출</th><th>롱 합계</th>" +
+  const showLong = id === "quant";
+  t.innerHTML = "<thead><tr><th>책</th><th>배율</th><th>총노출 Σ|w|</th><th>순노출</th>" +
+    (showLong ? "<th>롱 합계</th>" : "") +
     cols.map(c => "<th>" + c + "</th>").join("") + "</tr></thead>";
   const tb = document.createElement("tbody");
   rows.forEach(r => {
@@ -122,9 +128,8 @@ function render(id, rows, head, info) {
       "<td>" + label + "</td>",
       "<td>" + (lev === null ? "" : lev.toFixed(3)) + "</td>",
       "<td>" + (gross === null ? "" : gross.toFixed(3)) + "</td>",
-      "<td>" + (net === null ? "" : net.toFixed(3)) + "</td>",
-      "<td>" + longSum(r, cols).toFixed(3) + "</td>"
-    ].concat(cols.map(c => {
+      "<td>" + (net === null ? "" : net.toFixed(3)) + "</td>"
+    ].concat(showLong ? ["<td>" + longSum(r, cols).toFixed(3) + "</td>"] : []).concat(cols.map(c => {
       const v = num(r[c]);
       return "<td>" + (v === null || isNaN(v) ? "" : (v * 100).toFixed(1) + "%") + "</td>";
     }));
