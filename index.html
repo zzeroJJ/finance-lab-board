@@ -314,9 +314,15 @@ function renderCharts(id, cfg, rows) {
   });
   if (!lines.length) return;
 
+  const win = l => {
+    const a = new Date(l.pts[0].t), b = new Date(l.pts[l.pts.length - 1].t);
+    const ym = d => d.getUTCFullYear() + "-" + String(d.getUTCMonth() + 1).padStart(2, "0");
+    return ym(a) + "~" + ym(b);
+  };
   const legend = lines.map(l =>
     '<span><i style="background:' + l.color + '"></i><b>' + l.name + "</b> " +
-    "CAGR " + fmtPct(l.stats.cagr) + " · MDD " + fmtPct(l.stats.mdd) + "</span>").join("");
+    "CAGR " + fmtPct(l.stats.cagr) + " · MDD " + fmtPct(l.stats.mdd) +
+    " <span style=\"opacity:.6\">" + win(l) + "</span></span>").join("");
 
   host.insertAdjacentHTML("beforeend", '<div class="legend">' + legend + "</div>");
   drawChart(host, "누적 (로그)", lines, "equity");
