@@ -37,27 +37,35 @@
   h3 { font-size: 12px; margin: 18px 0 6px; font-weight: 600; color: var(--dim); letter-spacing: .3px; }
   .meta { color: var(--dim); font-size: 13px; margin-bottom: 12px; }
   .stale { color: var(--warn); }
-  .empty { color: var(--dim); font-size: 13px; }
+  .empty { color: var(--dim); font-size: 13px; margin-top: 10px; }
   table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
   th, td { text-align: right; padding: 6px; border-bottom: 1px solid var(--line); }
   th:first-child, td:first-child { text-align: left; }
   tbody tr:last-child td { border-bottom: none; }
   th { font-weight: 600; font-size: 12px; color: var(--dim); letter-spacing: .3px; }
   td.neg { color: var(--neg); }
+  td.pos { color: var(--pos); }
   .err { color: var(--neg); font-size: 13px; }
   .sleeve { margin-top: 14px; border-top: 1px solid var(--line); padding-top: 12px; }
-  .sleeve table { font-size: 13px; }
-  .sleeve th, .sleeve td { padding: 4px 6px; }
-  .tag { font-size: 11px; padding: 1px 6px; border-radius: 4px; border: 1px solid var(--line); color: var(--dim); }
-  .legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 12px; color: var(--dim); margin: 6px 0 2px; }
-  .legend b { font-weight: 600; color: var(--text); font-size: 12px; }
-  .legend i { display: inline-block; width: 10px; height: 2px; vertical-align: middle; margin-right: 6px; border-radius: 2px; }
-  svg { display: block; width: 100%; height: auto; }
+  .sleeve table, .frontier table { font-size: 13px; }
+  .sleeve th, .sleeve td, .frontier th, .frontier td { padding: 4px 6px; }
   .sleeve table { table-layout: fixed; }
   .sleeve th:nth-child(1), .sleeve td:nth-child(1) { width: 34%; }
   .sleeve th:nth-child(2), .sleeve td:nth-child(2) { width: 20%; text-align: left; }
   .sleeve th:nth-child(3), .sleeve td:nth-child(3) { width: 23%; }
   .sleeve th:nth-child(4), .sleeve td:nth-child(4) { width: 23%; }
+  .frontier { margin-top: 14px; border-top: 1px solid var(--line); padding-top: 12px; }
+  .frontier table { table-layout: fixed; }
+  .frontier th:nth-child(1), .frontier td:nth-child(1) { width: 30%; }
+  .frontier th:nth-child(2), .frontier td:nth-child(2) { width: 14%; text-align: left; }
+  .frontier th:nth-child(3), .frontier td:nth-child(3),
+  .frontier th:nth-child(4), .frontier td:nth-child(4),
+  .frontier th:nth-child(5), .frontier td:nth-child(5) { width: 14%; }
+  .frontier th:nth-child(6), .frontier td:nth-child(6) { width: 14%; font-size: 12px; color: var(--dim); }
+  .legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 12px; color: var(--dim); margin: 6px 0 2px; }
+  .legend b { font-weight: 600; color: var(--text); font-size: 12px; }
+  .legend i { display: inline-block; width: 10px; height: 2px; vertical-align: middle; margin-right: 6px; border-radius: 2px; }
+  svg { display: block; width: 100%; height: auto; }
   .axis { font-size: 10px; fill: var(--dim); }
 </style>
 </head>
@@ -85,6 +93,7 @@ const BOOKS = {
     drop: ["C0"],
     tickers: { SPX: "SPY", B10: "TLT", GOLD: "GLD", COM: "DBC", USD: "UUP", CASH: "SGOV" },
     equity: "equity/quant_equity_daily.csv",
+    frontier: "frontier/quant_frontier.csv",
     strat: [["EQ3T", "EQ3T"], ["LB1", "LB1"]],
     bench: [["B0", "SPY 바이앤홀드"], ["B1", "60/40"]]
   },
@@ -94,11 +103,13 @@ const BOOKS = {
     tickers: { BTC_spot: "BTC", BTC_perp: "BTC-PERP", ETH_spot: "ETH", alt_sleeve: "ALT", cash: "DTB3" },
     equity: "equity/coin_equity_daily.csv",
     sleeve: "equity/coin_sleeve_latest.csv",
+    frontier: "frontier/coin_frontier.csv",
     strat: [["R0131", "R0131"], ["C032", "C032"]],
     bench: [["B0", "BTC 바이앤홀드"], ["B2", "ETH 바이앤홀드"]]
   }
 };
 
+const KIND = { strategy: "전략", c0: "코어", benchmark: "기준선" };
 const STRAT_COLORS = ["#5aa9ff", "#f0a35e"];
 const BENCH_COLORS = ["#aab4c0", "#606b78"];
 
@@ -158,13 +169,11 @@ function renderSleeve(id, rows) {
   const el = document.getElementById(id);
   if (!rows.length) return;
   const gross = rows.reduce((s, r) => s + Math.abs(Number(r.w_book) || 0), 0);
-  const bySide = { long: [], short: [] };
-  rows.forEach(r => {
+  const items = rows.map(r => {
     const w = Number(r.w_book) || 0;
     const side = (r.side || (w < 0 ? "short" : "long")).toLowerCase();
-    (bySide[side] || bySide.long).push({ ticker: r.ticker, w: Math.abs(w), book: r.book });
-  });
-  const order = bySide.long.concat(bySide.short).sort((a, b) => b.w - a.w);
+    return { ticker: r.ticker, w: Math.abs(w), side: side };
+  }).sort((a, b) => b.w - a.w);
 
   const box = document.createElement("div");
   box.className = "sleeve";
@@ -175,14 +184,46 @@ function renderSleeve(id, rows) {
   const t = document.createElement("table");
   t.innerHTML = "<thead><tr><th>티커</th><th>방향</th><th>슬리브 내</th><th>책 비중</th></tr></thead>";
   const tb = document.createElement("tbody");
-  order.forEach(p => {
+  items.forEach(p => {
     const tr = document.createElement("tr");
-    const share = gross ? p.w / gross : 0;
     tr.innerHTML = "<td>" + p.ticker + "</td>" +
-      '<td class="' + (p.book < 0 || bySide.short.indexOf(p) >= 0 ? "neg" : "pos") + '">' +
-      (bySide.short.indexOf(p) >= 0 ? "숏" : "롱") + "</td>" +
-      "<td>" + (share * 100).toFixed(1) + "%</td>" +
+      '<td class="' + (p.side === "short" ? "neg" : "pos") + '">' + (p.side === "short" ? "숏" : "롱") + "</td>" +
+      "<td>" + (gross ? (p.w / gross * 100).toFixed(1) : "0.0") + "%</td>" +
       "<td>" + (p.w * 100).toFixed(2) + "%</td>";
+    tb.appendChild(tr);
+  });
+  t.appendChild(tb);
+  box.appendChild(t);
+  el.appendChild(box);
+}
+
+function renderFrontier(id, rows) {
+  const el = document.getElementById(id);
+  if (!rows.length) return;
+  const order = { strategy: 0, c0: 1, benchmark: 2 };
+  const sorted = rows.slice().sort((a, b) =>
+    (order[(a.kind || "").toLowerCase()] ?? 3) - (order[(b.kind || "").toLowerCase()] ?? 3) ||
+    (Number(b.cagr) || 0) - (Number(a.cagr) || 0));
+
+  const box = document.createElement("div");
+  box.className = "frontier";
+  const h = document.createElement("h3");
+  h.textContent = "프론티어 · 책별 성과";
+  box.appendChild(h);
+
+  const t = document.createElement("table");
+  t.innerHTML = "<thead><tr><th>책</th><th>구분</th><th>CAGR</th><th>MDD</th><th>Calmar</th><th>창</th></tr></thead>";
+  const tb = document.createElement("tbody");
+  sorted.forEach(r => {
+    const cagr = Number(r.cagr), mdd = Number(r.mdd), cal = Number(r.calmar);
+    const kind = (r.kind || "").toLowerCase();
+    const tr = document.createElement("tr");
+    tr.innerHTML = "<td>" + (r.name || r.book) + "</td>" +
+      "<td>" + (KIND[kind] || r.kind || "") + "</td>" +
+      '<td class="' + (cagr < 0 ? "neg" : "") + '">' + (isFinite(cagr) ? (cagr * 100).toFixed(1) + "%" : "") + "</td>" +
+      '<td class="' + (mdd < 0 ? "neg" : "") + '">' + (isFinite(mdd) ? (mdd * 100).toFixed(1) + "%" : "") + "</td>" +
+      "<td>" + (isFinite(cal) ? cal.toFixed(2) : "") + "</td>" +
+      "<td>" + [(r.start || "").slice(0, 7), (r.end || "").slice(0, 7)].filter(Boolean).join("~") + "</td>";
     tb.appendChild(tr);
   });
   t.appendChild(tb);
@@ -294,6 +335,12 @@ function drawChart(container, title, series, kind) {
     grid + paths + xlabels.join("") + "</svg>");
 }
 
+function winLabel(pts) {
+  const a = new Date(pts[0].t), b = new Date(pts[pts.length - 1].t);
+  const ym = d => d.getUTCFullYear() + "-" + String(d.getUTCMonth() + 1).padStart(2, "0");
+  return ym(a) + "~" + ym(b);
+}
+
 function renderCharts(id, cfg, rows) {
   const el = document.getElementById(id);
   const host = document.createElement("div");
@@ -314,15 +361,10 @@ function renderCharts(id, cfg, rows) {
   });
   if (!lines.length) return;
 
-  const win = l => {
-    const a = new Date(l.pts[0].t), b = new Date(l.pts[l.pts.length - 1].t);
-    const ym = d => d.getUTCFullYear() + "-" + String(d.getUTCMonth() + 1).padStart(2, "0");
-    return ym(a) + "~" + ym(b);
-  };
   const legend = lines.map(l =>
     '<span><i style="background:' + l.color + '"></i><b>' + l.name + "</b> " +
     "CAGR " + fmtPct(l.stats.cagr) + " · MDD " + fmtPct(l.stats.mdd) +
-    " <span style=\"opacity:.6\">" + win(l) + "</span></span>").join("");
+    ' <span style="opacity:.6">' + winLabel(l.pts) + "</span></span>").join("");
 
   host.insertAdjacentHTML("beforeend", '<div class="legend">' + legend + "</div>");
   drawChart(host, "누적 (로그)", lines, "equity");
@@ -339,14 +381,6 @@ async function getCSV(path) {
 async function loadBook(id) {
   const cfg = BOOKS[id];
   const el = document.getElementById(id);
-  try {
-    const w = await getCSV(cfg.file);
-    if (!w.rows.length) throw new Error("행이 없음");
-    renderTable(id, cfg, w.head, w.rows);
-  } catch (e) {
-    el.querySelector(".meta").innerHTML = '<span class="err">' + cfg.file + " 읽기 실패: " + e.message + "</span>";
-    return;
-  }
 
   if (cfg.sleeve) {
     try {
@@ -362,6 +396,21 @@ async function loadBook(id) {
     renderCharts(id, cfg, eq.rows);
   } catch (e) {
     el.insertAdjacentHTML("beforeend", '<div class="empty">백테스트 곡선 없음: ' + cfg.equity + "</div>");
+  }
+
+  try {
+    const f = await getCSV(cfg.frontier);
+    renderFrontier(id, f.rows);
+  } catch (e) {
+    el.insertAdjacentHTML("beforeend", '<div class="empty">프론티어 표 없음: ' + cfg.frontier + "</div>");
+  }
+
+  try {
+    const w = await getCSV(cfg.file);
+    if (!w.rows.length) throw new Error("행이 없음");
+    renderTable(id, cfg, w.head, w.rows);
+  } catch (e) {
+    el.querySelector(".meta").innerHTML = '<span class="err">' + cfg.file + " 읽기 실패: " + e.message + "</span>";
   }
 }
 
