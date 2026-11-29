@@ -6,7 +6,7 @@
 <title>finance-lab 보드</title>
 <style>
   :root { color-scheme: light dark; }
-  body { font: 15px/1.6 -apple-system, "Segoe UI", "Noto Sans KR", sans-serif; margin: 28px auto; max-width: 780px; padding: 0 18px; }
+  body { font: 15px/1.6 -apple-system, "Segoe UI", "Noto Sans KR", sans-serif; margin: 28px auto; max-width: 820px; padding: 0 18px; }
   h1 { font-size: 19px; margin: 0 0 4px; }
   .sub { opacity: .65; font-size: 13px; margin-bottom: 22px; }
   section { border-top: 1px solid rgba(128,128,128,.3); padding: 16px 0; }
@@ -37,7 +37,8 @@
 
 <script>
 const BASE = "https://raw.githubusercontent.com/zzeroJJ/finance-lab-board/main/";
-const COLS = ["SPX", "B10", "GOLD", "COM", "USD", "CASH"];
+const FIXED = ["decision_date", "asof", "applies_from", "book", "name", "leverage", "gross", "net"];
+const META_COLS = ["complete_month_end", "gross_mix", "note"];
 
 function bust(path) {
   return BASE + path + "?t=" + Date.now();
@@ -46,12 +47,33 @@ function bust(path) {
 function parseCSV(text) {
   const lines = text.trim().split(/\r?\n/);
   const head = lines[0].split(",").map(s => s.trim());
-  return lines.slice(1).map(line => {
+  const rows = lines.slice(1).filter(l => l.trim()).map(line => {
     const cells = line.split(",").map(s => s.trim());
     const row = {};
     head.forEach((h, i) => { row[h] = cells[i]; });
     return row;
   });
+  return { head, rows };
+}
+
+function assetCols(head) {
+  return head.filter(h => FIXED.indexOf(h) === -1 && META_COLS.indexOf(h) === -1);
+}
+
+function num(v) {
+  return v === undefined || v === "" ? null : Number(v);
+}
+
+function sumAbs(row, cols) {
+  let g = 0;
+  cols.forEach(c => { const v = num(row[c]); if (v !== null && !isNaN(v)) g += Math.abs(v); });
+  return g;
+}
+
+function sumNet(row, cols) {
+  let n = 0;
+  cols.forEach(c => { const v = num(row[c]); if (v !== null && !isNaN(v)) n += v; });
+  return n;
 }
 
 function daysBetween(iso) {
@@ -59,25 +81,45 @@ function daysBetween(iso) {
   return Math.round((Date.now() - d.getTime()) / 86400000);
 }
 
-function renderQuant(rows, info) {
-  const el = document.getElementById("quant");
-  if (!rows.length) { el.querySelector(".meta").textContent = "행이 없음"; return; }
+function render(id, rows, head, info) {
+  const el = document.getElementById(id);
+  const m = el.querySelector(".meta");
+  const cols = assetCols(head);
+  const ref = r => r.asof || r.decision_date;
   const first = rows[0];
-  const gap = daysBetween(first.decision_date);
-  el.querySelector(".meta").innerHTML =
-    "결정일 " + first.decision_date + " · 적용 " + first.applies_from +
-    ' · <span class="' + (gap > 40 ? "stale" : "") + '">' + gap + "일 지남</span>" +
-    (info && info.source_commit ? " · 원본 " + info.source_commit : "");
+  const gap = ref(first) ? daysBetween(ref(first)) : 0;
+  const bits = [];
+  if (first.decision_date) bits.push("결정일 " + first.decision_date);
+  if (first.asof) bits.push("가격 기준 " + first.asof);
+  if (first.applies_from) bits.push("적용 " + first.applies_from);
+  bits.push('<span class="' + (gap > 40 ? "stale" : "") + '">' + gap + "일 지남" + "</span>");
+  if (info && info.source_commit) bits.push("원본 " + info.source_commit);
+  if (!first.asof) bits.push('<span class="empty">asof 미기재</span>');
+  if (new Date().toISOString().slice(0, 10) > first.decision_date + "") {
+    const mixed = rows.some(r => r.decision_date !== first.decision_date);
+    if (mixed) bits.push('<span class="stale">행마다 결정일 다름</span>');
+  }
+  m.innerHTML = bits.join(" · ");
 
   const t = document.createElement("table");
-  t.innerHTML = "<thead><tr><th>책</th><th>배율</th>" +
-    COLS.map(c => "<th>" + c + "</th>").join("") + "</tr></thead>";
+  t.innerHTML = "<thead><tr><th>책</th><th>배율</th><th>총노출</th><th>순노출</th>" +
+    cols.map(c => "<th>" + c + "</th>").join("") + "</tr></thead>";
   const tb = document.createElement("tbody");
   rows.forEach(r => {
     const tr = document.createElement("tr");
-    const lev = r.leverage != null ? Number(r.leverage).toFixed(3) : "";
-    const cells = ["<td>" + r.book + "</td>", "<td>" + lev + "</td>"]
-      .concat(COLS.map(c => "<td>" + (r[c] === undefined ? "" : (Number(r[c]) * 100).toFixed(1) + "%") + "</td>"));
+    const lev = num(r.leverage);
+    const gross = num(r.gross) !== null ? num(r.gross) : sumAbs(r, cols);
+    const net = num(r.net) !== null ? num(r.net) : sumNet(r, cols);
+    const label = r.name ? r.book + " " + r.name : r.book;
+    const cells = [
+      "<td>" + label + "</td>",
+      "<td>" + (lev === null ? "" : lev.toFixed(3)) + "</td>",
+      "<td>" + (gross === null ? "" : gross.toFixed(3)) + "</td>",
+      "<td>" + (net === null ? "" : net.toFixed(3)) + "</td>"
+    ].concat(cols.map(c => {
+      const v = num(r[c]);
+      return "<td>" + (v === null || isNaN(v) ? "" : (v * 100).toFixed(1) + "%") + "</td>";
+    }));
     tr.innerHTML = cells.join("");
     tb.appendChild(tr);
   });
@@ -85,38 +127,40 @@ function renderQuant(rows, info) {
   el.appendChild(t);
 }
 
-function renderCoin(info) {
-  const el = document.getElementById("coin");
-  const m = el.querySelector(".meta");
+async function loadBook(id) {
+  const info = (window.__meta && window.__meta.books && window.__meta.books[id]) || null;
   if (!info || !info.file) {
-    m.innerHTML = '<span class="empty">아직 공개 사본이 없음</span>' +
+    document.querySelector("#" + id + " .meta").innerHTML =
+      '<span class="empty">아직 공개 사본이 없음</span>' +
       (info && info.blocked ? ' <span class="empty">· ' + info.blocked + "</span>" : "");
     return;
   }
-  m.textContent = "결정일 " + info.decision_date;
+  try {
+    const r = await fetch(bust(info.file), { cache: "no-store" });
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    const parsed = parseCSV(await r.text());
+    if (!parsed.rows.length) throw new Error("행이 없음");
+    const need = ["decision_date", "book", "leverage"];
+    const missing = need.filter(h => parsed.head.indexOf(h) === -1);
+    if (missing.length) throw new Error("헤더에 없음: " + missing.join(","));
+    render(id, parsed.rows, parsed.head, info);
+  } catch (e) {
+    document.querySelector("#" + id + " .meta").innerHTML =
+      '<span class="err">' + info.file + " 읽기 실패: " + e.message + "</span>";
+  }
 }
 
 (async () => {
-  let meta = null;
   try {
     const r = await fetch(bust("meta/asof.json"), { cache: "no-store" });
-    meta = await r.json();
+    window.__meta = await r.json();
     document.getElementById("gen").textContent =
-      "생성 " + meta.generated_at.slice(0, 10) + " · " + meta.generated_by;
+      "생성 " + window.__meta.generated_at.slice(0, 10) + " · " + window.__meta.generated_by;
   } catch (e) {
     document.getElementById("gen").innerHTML = '<span class="err">meta/asof.json 읽기 실패</span>';
   }
-
-  try {
-    const r = await fetch(bust("weights/quant_latest.csv"), { cache: "no-store" });
-    if (!r.ok) throw new Error("HTTP " + r.status);
-    renderQuant(parseCSV(await r.text()), meta && meta.books && meta.books.quant);
-  } catch (e) {
-    document.querySelector("#quant .meta").innerHTML =
-      '<span class="err">quant_latest.csv 읽기 실패: ' + e.message + "</span>";
-  }
-
-  renderCoin(meta && meta.books && meta.books.coin);
+  await loadBook("quant");
+  await loadBook("coin");
 })();
 </script>
 </body>
