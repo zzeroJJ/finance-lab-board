@@ -19,6 +19,7 @@
   th { font-weight: 600; font-size: 12px; opacity: .7; }
   .empty { opacity: .6; font-size: 13px; }
   .err { color: #b91c1c; font-size: 13px; }
+  .note { font-size: 12px; opacity: .75; margin-top: 8px; line-height: 1.5; }
 </style>
 </head>
 <body>
@@ -125,6 +126,16 @@ function render(id, rows, head, info) {
   });
   t.appendChild(tb);
   el.appendChild(t);
+
+  const notes = [];
+  if (info && info.stale_note) notes.push(info.stale_note);
+  if (info && info.net_note) notes.push(info.net_note);
+  if (notes.length) {
+    const d = document.createElement("div");
+    d.className = "note";
+    d.textContent = notes.join(" ");
+    el.appendChild(d);
+  }
 }
 
 async function loadBook(id) {

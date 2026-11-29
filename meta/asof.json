@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-11-29T13:50:00Z",
+  "generated_at": "2026-11-29T14:00:00Z",
   "generated_by": "Finance-lab-Manager",
   "note": "이 파일은 보드가 읽을 사본이다. 계산은 finance-lab 저장소에서 한다.",
   "books": {
@@ -12,13 +12,30 @@
       "stale": false
     },
     "coin": {
-      "file": null,
-      "decision_date": null,
-      "applies_from": null,
-      "source": null,
-      "source_commit": null,
+      "file": "weights/coin_latest.csv",
+      "decision_date": "2026-11-27",
+      "asof": "2026-11-27",
+      "applies_from": "2026-11",
+      "source": "finance-lab projects/coin/knowledge/weights/weights_latest.csv",
+      "source_commit": "ebdbbcd",
+      "source_commit_time": "2026-11-29T22:56:48+09:00",
+      "rows": {
+        "R0131": {
+          "name": "BTC 코어 추세",
+          "leverage": 1.0,
+          "gross": 0.056971,
+          "net": 0.0
+        },
+        "C032": {
+          "name": "BTC 코어 단독",
+          "leverage": 1.0,
+          "gross": 0.0,
+          "net": 0.0
+        }
+      },
       "stale": true,
-      "blocked": "R0131 weights are not committed at a fixed path in finance-lab yet"
+      "stale_note": "2026-11-28 00:37 KST 마지막 실행분. 11-28 종가와 11-29 결정이 없음. 재실행하면 덮어씀",
+      "net_note": "R0131 alt_sleeve는 롱 0.028486·숏 0.028486의 달러중립 슬리브다. gross는 슬리브 총노출 0.056971, net 0. asset 열 alt_sleeve 5.6971%는 총노출 크기이고 방향은 net으로 읽는다. cash 94.3029%."
     }
   }
 }
