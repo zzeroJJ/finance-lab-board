@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>finance-lab 보드</title>
+<style>
+  :root { color-scheme: light dark; }
+  body { font: 15px/1.6 -apple-system, "Segoe UI", "Noto Sans KR", sans-serif; margin: 28px auto; max-width: 780px; padding: 0 18px; }
+  h1 { font-size: 19px; margin: 0 0 4px; }
+  .sub { opacity: .65; font-size: 13px; margin-bottom: 22px; }
+  section { border-top: 1px solid rgba(128,128,128,.3); padding: 16px 0; }
+  h2 { font-size: 15px; margin: 0 0 8px; }
+  .meta { font-size: 13px; opacity: .75; margin-bottom: 10px; }
+  .stale { color: #b45309; }
+  table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+  th, td { text-align: right; padding: 4px 6px; border-bottom: 1px solid rgba(128,128,128,.18); }
+  th:first-child, td:first-child { text-align: left; }
+  th { font-weight: 600; font-size: 12px; opacity: .7; }
+  .empty { opacity: .6; font-size: 13px; }
+  .err { color: #b91c1c; font-size: 13px; }
+</style>
+</head>
+<body>
+<h1>finance-lab 보드</h1>
+<div class="sub" id="gen">기준일을 읽는 중</div>
+
+<section id="quant">
+  <h2>Quant</h2>
+  <div class="meta">불러오는 중</div>
+</section>
+
+<section id="coin">
+  <h2>Coin</h2>
+  <div class="meta">불러오는 중</div>
+</section>
+
+<script>
+const BASE = "https://raw.githubusercontent.com/zzeroJJ/finance-lab-board/main/";
+const COLS = ["SPX", "B10", "GOLD", "COM", "USD", "CASH"];
+
+function bust(path) {
+  return BASE + path + "?t=" + Date.now();
+}
+
+function parseCSV(text) {
+  const lines = text.trim().split(/\r?\n/);
+  const head = lines[0].split(",").map(s => s.trim());
+  return lines.slice(1).map(line => {
+    const cells = line.split(",").map(s => s.trim());
+    const row = {};
+    head.forEach((h, i) => { row[h] = cells[i]; });
+    return row;
+  });
+}
+
+function daysBetween(iso) {
+  const d = new Date(iso + "T00:00:00Z");
+  return Math.round((Date.now() - d.getTime()) / 86400000);
+}
+
+function renderQuant(rows, info) {
+  const el = document.getElementById("quant");
+  if (!rows.length) { el.querySelector(".meta").textContent = "행이 없음"; return; }
+  const first = rows[0];
+  const gap = daysBetween(first.decision_date);
+  el.querySelector(".meta").innerHTML =
+    "결정일 " + first.decision_date + " · 적용 " + first.applies_from +
+    ' · <span class="' + (gap > 40 ? "stale" : "") + '">' + gap + "일 지남</span>" +
+    (info && info.source_commit ? " · 원본 " + info.source_commit : "");
+
+  const t = document.createElement("table");
+  t.innerHTML = "<thead><tr><th>책</th><th>배율</th>" +
+    COLS.map(c => "<th>" + c + "</th>").join("") + "</tr></thead>";
+  const tb = document.createElement("tbody");
+  rows.forEach(r => {
+    const tr = document.createElement("tr");
+    const lev = r.leverage != null ? Number(r.leverage).toFixed(3) : "";
+    const cells = ["<td>" + r.book + "</td>", "<td>" + lev + "</td>"]
+      .concat(COLS.map(c => "<td>" + (r[c] === undefined ? "" : (Number(r[c]) * 100).toFixed(1) + "%") + "</td>"));
+    tr.innerHTML = cells.join("");
+    tb.appendChild(tr);
+  });
+  t.appendChild(tb);
+  el.appendChild(t);
+}
+
+function renderCoin(info) {
+  const el = document.getElementById("coin");
+  const m = el.querySelector(".meta");
+  if (!info || !info.file) {
+    m.innerHTML = '<span class="empty">아직 공개 사본이 없음</span>' +
+      (info && info.blocked ? ' <span class="empty">· ' + info.blocked + "</span>" : "");
+    return;
+  }
+  m.textContent = "결정일 " + info.decision_date;
+}
+
+(async () => {
+  let meta = null;
+  try {
+    const r = await fetch(bust("meta/asof.json"), { cache: "no-store" });
+    meta = await r.json();
+    document.getElementById("gen").textContent =
+      "생성 " + meta.generated_at.slice(0, 10) + " · " + meta.generated_by;
+  } catch (e) {
+    document.getElementById("gen").innerHTML = '<span class="err">meta/asof.json 읽기 실패</span>';
+  }
+
+  try {
+    const r = await fetch(bust("weights/quant_latest.csv"), { cache: "no-store" });
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    renderQuant(parseCSV(await r.text()), meta && meta.books && meta.books.quant);
+  } catch (e) {
+    document.querySelector("#quant .meta").innerHTML =
+      '<span class="err">quant_latest.csv 읽기 실패: ' + e.message + "</span>";
+  }
+
+  renderCoin(meta && meta.books && meta.books.coin);
+})();
+</script>
+</body>
+</html>

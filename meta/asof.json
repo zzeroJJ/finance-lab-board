@@ -1,0 +1,24 @@
+{
+  "generated_at": "2026-11-29T13:50:00Z",
+  "generated_by": "Finance-lab-Manager",
+  "note": "이 파일은 보드가 읽을 사본이다. 계산은 finance-lab 저장소에서 한다.",
+  "books": {
+    "quant": {
+      "file": "weights/quant_latest.csv",
+      "decision_date": "2026-10-30",
+      "applies_from": "2026-11",
+      "source": "finance-lab projects/quant/knowledge/weights/weights_latest.csv",
+      "source_commit": "71a4bee",
+      "stale": false
+    },
+    "coin": {
+      "file": null,
+      "decision_date": null,
+      "applies_from": null,
+      "source": null,
+      "source_commit": null,
+      "stale": true,
+      "blocked": "R0131 weights are not committed at a fixed path in finance-lab yet"
+    }
+  }
+}
