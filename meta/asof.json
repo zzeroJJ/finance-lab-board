@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-11-29T14:00:00Z",
+  "generated_at": "2026-11-29T14:05:00Z",
   "generated_by": "Finance-lab-Manager",
   "note": "이 파일은 보드가 읽을 사본이다. 계산은 finance-lab 저장소에서 한다.",
   "books": {
@@ -7,9 +7,18 @@
       "file": "weights/quant_latest.csv",
       "decision_date": "2026-10-30",
       "applies_from": "2026-11",
-      "source": "finance-lab projects/quant/knowledge/weights/weights_latest.csv",
-      "source_commit": "71a4bee",
-      "stale": false
+      "source": "finance-lab projects/quant/knowledge/weights/weights_monthly.csv",
+      "source_commit": "b10606e",
+      "stale": false,
+      "asof": "2026-10-30",
+      "books": [
+        "C0",
+        "EQ3T",
+        "LB1"
+      ],
+      "source_commit_time": "2026-11-29T22:58:00+09:00",
+      "excluded": "applies_from 2026-12 행 3개(decision_date 2026-11-12)는 완결 월말이 아니라 뺐다. 판별은 결정일 일자 25 이상이고, 옛 complete_month_end 칸과 912행 전부 일치한다.",
+      "gross_note": "총노출은 Σ|w|(net 포함 절대값 합). 롱 합계는 양수 비중만 더한 값이다. EQ3T 132.40% 대 116.20%, LB1 248.61% 대 174.30%."
     },
     "coin": {
       "file": "weights/coin_latest.csv",
