@@ -1,24 +1,25 @@
 {
-  "generated_at": "2026-11-29T14:05:00Z",
+  "generated_at": "2026-11-29T14:20:00Z",
   "generated_by": "Finance-lab-Manager",
   "note": "이 파일은 보드가 읽을 사본이다. 계산은 finance-lab 저장소에서 한다.",
   "books": {
     "quant": {
       "file": "weights/quant_latest.csv",
       "decision_date": "2026-10-30",
+      "asof": "2026-10-30",
       "applies_from": "2026-11",
-      "source": "finance-lab projects/quant/knowledge/weights/weights_monthly.csv",
+      "source": "finance-lab projects/quant/knowledge/weights/weights_latest.csv",
       "source_commit": "b10606e",
       "stale": false,
-      "asof": "2026-10-30",
-      "books": [
-        "C0",
-        "EQ3T",
-        "LB1"
-      ],
-      "source_commit_time": "2026-11-29T22:58:00+09:00",
-      "excluded": "applies_from 2026-12 행 3개(decision_date 2026-11-12)는 완결 월말이 아니라 뺐다. 판별은 결정일 일자 25 이상이고, 옛 complete_month_end 칸과 912행 전부 일치한다.",
-      "gross_note": "총노출은 Σ|w|(net 포함 절대값 합). 롱 합계는 양수 비중만 더한 값이다. EQ3T 132.40% 대 116.20%, LB1 248.61% 대 174.30%."
+      "tickers": {
+        "SPX": "SPY",
+        "B10": "TLT",
+        "GOLD": "GLD",
+        "COM": "DBC",
+        "USD": "UUP",
+        "CASH": "SGOV"
+      },
+      "ticker_note": "장부는 지수·자산군 이름으로 적혀 있어서 매수 가능한 티커로 바꿔 표시한다. SPX는 SPY, B10은 TLT, GOLD는 GLD, COM은 DBC, USD는 UUP, CASH는 SGOV로 근사한 값이다."
     },
     "coin": {
       "file": "weights/coin_latest.csv",
@@ -28,23 +29,17 @@
       "source": "finance-lab projects/coin/knowledge/weights/weights_latest.csv",
       "source_commit": "ebdbbcd",
       "source_commit_time": "2026-11-29T22:56:48+09:00",
-      "rows": {
-        "R0131": {
-          "name": "BTC 코어 추세",
-          "leverage": 1.0,
-          "gross": 0.056971,
-          "net": 0.0
-        },
-        "C032": {
-          "name": "BTC 코어 단독",
-          "leverage": 1.0,
-          "gross": 0.0,
-          "net": 0.0
-        }
-      },
       "stale": true,
-      "stale_note": "2026-11-28 00:37 KST 마지막 실행분. 11-28 종가와 11-29 결정이 없음. 재실행하면 덮어씀",
-      "net_note": "R0131 alt_sleeve는 롱 0.028486·숏 0.028486의 달러중립 슬리브다. gross는 슬리브 총노출 0.056971, net 0. asset 열 alt_sleeve 5.6971%는 총노출 크기이고 방향은 net으로 읽는다. cash 94.3029%."
+      "stale_note": "2026-11-28 00:37 KST 마지막 실행분이라 11-28 종가와 11-29 결정이 아직 없다. 다시 돌리면 덮어쓴다.",
+      "net_note": "ALT는 알트 4종 롱·4종 숏을 같은 금액으로 잡은 슬리브다. 칸의 5.7%는 다리 절댓값 합이고 방향은 순노출 0이다.",
+      "tickers": {
+        "BTC_spot": "BTC",
+        "BTC_perp": "BTC-PERP",
+        "ETH_spot": "ETH",
+        "alt_sleeve": "ALT",
+        "cash": "DTB3"
+      },
+      "ticker_note": "BTC는 현물, BTC-PERP는 무기한 선물, DTB3은 3개월 T-bill이다."
     }
   }
 }
