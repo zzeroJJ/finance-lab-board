@@ -53,6 +53,11 @@
   .legend b { font-weight: 600; color: var(--text); font-size: 12px; }
   .legend i { display: inline-block; width: 10px; height: 2px; vertical-align: middle; margin-right: 6px; border-radius: 2px; }
   svg { display: block; width: 100%; height: auto; }
+  .sleeve table { table-layout: fixed; }
+  .sleeve th:nth-child(1), .sleeve td:nth-child(1) { width: 34%; }
+  .sleeve th:nth-child(2), .sleeve td:nth-child(2) { width: 20%; text-align: left; }
+  .sleeve th:nth-child(3), .sleeve td:nth-child(3) { width: 23%; }
+  .sleeve th:nth-child(4), .sleeve td:nth-child(4) { width: 23%; }
   .axis { font-size: 10px; fill: var(--dim); }
 </style>
 </head>
@@ -95,7 +100,7 @@ const BOOKS = {
 };
 
 const STRAT_COLORS = ["#5aa9ff", "#f0a35e"];
-const BENCH_COLORS = ["#8b95a3", "#6a7482"];
+const BENCH_COLORS = ["#aab4c0", "#606b78"];
 
 function bust(path) { return BASE + path + "?t=" + Date.now(); }
 
@@ -285,7 +290,7 @@ function drawChart(container, title, series, kind) {
 
   container.insertAdjacentHTML("beforeend",
     "<h3>" + title + "</h3>" +
-    '<svg viewBox="0 0 ' + W + " " + H + '" preserveAspectRatio="none" role="img">' +
+    '<svg viewBox="0 0 ' + W + " " + H + '" role="img">' +
     grid + paths + xlabels.join("") + "</svg>");
 }
 
