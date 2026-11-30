@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-11-29T14:20:00Z",
+  "generated_at": "2026-11-30T12:55:00Z",
   "generated_by": "Finance-lab-Manager",
   "note": "이 파일은 보드가 읽을 사본이다. 계산은 finance-lab 저장소에서 한다.",
   "books": {
@@ -8,7 +8,7 @@
       "decision_date": "2026-10-30",
       "asof": "2026-10-30",
       "applies_from": "2026-11",
-      "source": "finance-lab projects/quant/knowledge/weights/weights_latest.csv",
+      "source": "finance-lab projects/quant/knowledge/board/weights_monthly.csv",
       "source_commit": "b10606e",
       "stale": false,
       "tickers": {
@@ -26,7 +26,7 @@
       "decision_date": "2026-11-27",
       "asof": "2026-11-27",
       "applies_from": "2026-11",
-      "source": "finance-lab projects/coin/knowledge/weights/weights_latest.csv",
+      "source": "finance-lab projects/coin/knowledge/board/weights_latest.csv",
       "source_commit": "ebdbbcd",
       "source_commit_time": "2026-11-29T22:56:48+09:00",
       "stale": true,
