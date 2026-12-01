@@ -119,22 +119,18 @@ const FIXED = ["decision_date", "asof", "applies_from", "book", "name", "leverag
 const BOOKS = {
   quant: {
     file: "weights/quant_latest.csv",
-    drop: ["C0"],
+    list: "meta/books_quant.csv",
     tickers: { SPX: "SPY", B10: "TLT", GOLD: "GLD", COM: "DBC", USD: "UUP", CASH: "SGOV" },
     equity: "equity/quant_equity_daily.csv",
-    frontier: "frontier/quant_frontier.csv",
-    strat: [["EQ3T", "EQ3T"], ["LB1", "LB1"]],
-    bench: [["B0", "SPY 바이앤홀드"], ["B1", "60/40"]]
+    frontier: "frontier/quant_frontier.csv"
   },
   coin: {
     file: "weights/coin_latest.csv",
-    drop: [],
+    list: "meta/books_coin.csv",
     tickers: { BTC_spot: "BTC", BTC_perp: "BTC-PERP", ETH_spot: "ETH", alt_sleeve: "ALT", cash: "DTB3" },
     equity: "equity/coin_equity_daily.csv",
     sleeve: "equity/coin_sleeve_latest.csv",
-    frontier: "frontier/coin_frontier.csv",
-    strat: [["R0131", "R0131"], ["C032", "C032"]],
-    bench: [["B0", "BTC 바이앤홀드"], ["B2", "ETH 바이앤홀드"]]
+    frontier: "frontier/coin_frontier.csv"
   }
 };
 
@@ -147,8 +143,15 @@ async function loadAsof() {
     if (r.ok) ASOF = (await r.json()).books || {};
   } catch (e) { ASOF = {}; }
 }
-const STRAT_COLORS = ["#5aa9ff", "#f0a35e"];
-const BENCH_COLORS = ["#aab4c0", "#606b78"];
+// 책 목록은 finance-lab 이 쓰는 books.csv 사본이다. 이름·색·무엇을 그릴지가 여기 있다.
+// finance-lab-board/meta/books_coin.csv, meta/books_quant.csv (매일 09:10 취합이 복사)
+const LISTS = {};
+
+function flag(v) { return String(v).trim() === "1"; }
+
+function findBook(list, book) {
+  return list.find(b => b.book === book);
+}
 
 function bust(path) { return BASE + path + "?t=" + Date.now(); }
 
@@ -169,10 +172,10 @@ function daysBetween(iso) {
   return Math.round((Date.now() - Date.parse(iso + "T00:00:00Z")) / 86400000);
 }
 
-function renderTable(meta, host, cfg, head, rows) {
+function renderTable(meta, host, cfg, head, rows, list) {
   const el = host;
   const cols = head.filter(h => FIXED.indexOf(h) === -1);
-  const shown = rows.filter(r => cfg.drop.indexOf(r.book) === -1);
+  const shown = rows.filter(r => { const b = findBook(list, r.book); return !b || b.weights; });
   const first = rows[0];
 
   const bits = [];
@@ -238,10 +241,10 @@ function renderSleeve(el, rows, asof) {
   el.appendChild(box);
 }
 
-function renderFrontier(el, cfg, rows) {
+function renderFrontier(el, cfg, rows, list) {
   if (!rows.length) return;
   const order = { strategy: 0, c0: 1, benchmark: 2 };
-  const shown = rows.filter(r => cfg.drop.indexOf(r.book) === -1);
+  const shown = rows.filter(r => { const b = findBook(list, r.book); return !b || b.frontier; });
   if (!shown.length) return;
   const sorted = shown.slice().sort((a, b) =>
     (order[(a.kind || "").toLowerCase()] ?? 3) - (order[(b.kind || "").toLowerCase()] ?? 3) ||
@@ -383,20 +386,15 @@ function winLabel(pts) {
   return ym(a) + "~" + ym(b);
 }
 
-function renderCharts(el, cfg, rows) {
+function renderCharts(el, cfg, rows, list) {
   const host = el;
 
   const lines = [];
-  cfg.strat.forEach((s, i) => {
-    const pts = toPoints(rows, s[0]);
+  list.filter(b => b.chart).forEach(b => {
+    const pts = toPoints(rows, b.book);
     if (pts.length > 1) {
-      lines.push({ name: s[1], color: STRAT_COLORS[i % STRAT_COLORS.length], pts: pts, strat: true, stats: calcStats(pts) });
-    }
-  });
-  cfg.bench.forEach((b, i) => {
-    const pts = toPoints(rows, b[0]);
-    if (pts.length > 1) {
-      lines.push({ name: b[1], color: BENCH_COLORS[i % BENCH_COLORS.length], pts: pts, strat: false, stats: calcStats(pts) });
+      lines.push({ name: b.name || b.book, color: b.color || "#8f9bb0", pts: pts,
+                   strat: b.kind === "strategy", stats: calcStats(pts) });
     }
   });
   if (!lines.length) return;
@@ -429,10 +427,21 @@ async function loadBook(id) {
   };
   const tableHost = mk(), sleeveHost = mk(), frontierHost = mk(), chartHost = mk();
 
+  let list = [];
+  try {
+    const b = await getCSV(cfg.list);
+    list = b.rows.map(r => ({ book: r.book, name: r.name, kind: (r.kind || "").toLowerCase(),
+                              color: r.color, weights: flag(r.weights), chart: flag(r.chart),
+                              frontier: flag(r.frontier) }));
+    LISTS[id] = list;
+  } catch (e) {
+    meta.innerHTML = '<span class="err">책 목록 읽기 실패: ' + cfg.list + " " + e.message + "</span>";
+  }
+
   try {
     const w = await getCSV(cfg.file);
     if (!w.rows.length) throw new Error("행이 없음");
-    renderTable(meta, tableHost, cfg, w.head, w.rows);
+    renderTable(meta, tableHost, cfg, w.head, w.rows, list);
   } catch (e) {
     meta.innerHTML = '<span class="err">' + cfg.file + " 읽기 실패: " + e.message + "</span>";
   }
@@ -455,14 +464,14 @@ async function loadBook(id) {
 
   try {
     const f = await getCSV(cfg.frontier);
-    renderFrontier(frontierHost, cfg, f.rows);
+    renderFrontier(frontierHost, cfg, f.rows, list);
   } catch (e) {
     frontierHost.innerHTML = '<div class="empty">프론티어 표 없음: ' + cfg.frontier + "</div>";
   }
 
   try {
     const eq = await getCSV(cfg.equity);
-    renderCharts(chartHost, cfg, eq.rows);
+    renderCharts(chartHost, cfg, eq.rows, list);
   } catch (e) {
     chartHost.innerHTML = '<div class="empty">백테스트 곡선 없음: ' + cfg.equity + "</div>";
   }
