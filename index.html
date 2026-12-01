@@ -139,6 +139,14 @@ const BOOKS = {
 };
 
 const KIND = { strategy: "전략", c0: "코어", benchmark: "기준선" };
+let ASOF = {};
+
+async function loadAsof() {
+  try {
+    const r = await fetch(bust("meta/asof.json"), { cache: "no-store" });
+    if (r.ok) ASOF = (await r.json()).books || {};
+  } catch (e) { ASOF = {}; }
+}
 const STRAT_COLORS = ["#5aa9ff", "#f0a35e"];
 const BENCH_COLORS = ["#aab4c0", "#606b78"];
 
@@ -195,7 +203,8 @@ function renderTable(meta, host, cfg, head, rows) {
   el.appendChild(t);
 }
 
-function renderSleeve(el, rows) {
+function renderSleeve(el, rows, asof) {
+  asof = asof || {};
   if (!rows.length) return;
   const gross = rows.reduce((s, r) => s + Math.abs(Number(r.w_book) || 0), 0);
   const items = rows.map(r => {
@@ -207,7 +216,10 @@ function renderSleeve(el, rows) {
   const box = document.createElement("div");
   box.className = "sleeve";
   const h = document.createElement("h3");
-  h.textContent = "ALT 구성 " + rows[0].date + " · 슬리브 총노출 " + (gross * 100).toFixed(1) + "%";
+  const reb = asof.sleeve_date || rows[0].date;
+  const fileDate = asof.sleeve_file_date || rows[0].date;
+  const staleAlt = fileDate !== reb ? " (파일 " + fileDate + ", 일요일 리밸런스 " + reb + " 구성)" : "";
+  h.textContent = "ALT 구성 " + reb + staleAlt + " · 슬리브 총노출 " + (gross * 100).toFixed(1) + "%";
   box.appendChild(h);
 
   const t = document.createElement("table");
@@ -428,9 +440,16 @@ async function loadBook(id) {
   if (cfg.sleeve) {
     try {
       const s = await getCSV(cfg.sleeve);
-      renderSleeve(sleeveHost, s.rows);
+      renderSleeve(sleeveHost, s.rows, ASOF[id] || {});
     } catch (e) {
       sleeveHost.innerHTML = '<div class="empty">ALT 구성 파일 없음: ' + cfg.sleeve + "</div>";
+    }
+    const a = ASOF[id] || {};
+    if (a.sleeve_note || a.equity_note) {
+      const f = document.createElement("div");
+      f.className = "foot";
+      f.innerHTML = (a.sleeve_note ? a.sleeve_note + " " : "") + (a.equity_note ? a.equity_note : "");
+      sleeveHost.appendChild(f);
     }
   }
 
@@ -639,8 +658,10 @@ async function loadSeason() {
 }
 
 document.getElementById("gen").textContent = "Finance-lab-Manager가 옮긴 공개 사본";
-loadBook("quant");
-loadBook("coin");
+loadAsof().then(() => {
+  loadBook("quant");
+  loadBook("coin");
+});
 loadSeason();
 </script>
 </body>
