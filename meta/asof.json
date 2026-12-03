@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-02T00:18:48Z",
+  "generated_at": "2026-12-03T00:19:42Z",
   "generated_by": "Finance-lab-Manager",
   "note": "이 파일은 보드가 읽을 사본이다. 계산은 finance-lab 저장소에서 한다.",
   "books": {
@@ -8,8 +8,8 @@
       "decision_date": "2026-11-30",
       "asof": "2026-11-30",
       "applies_from": "2026-12",
-      "source": "finance-lab projects/quant/knowledge/board/weights_monthly.csv",
-      "source_commit": "3109594",
+      "source": "finance-lab projects/quant/knowledge/board/weights_latest.csv",
+      "source_commit": "f771437",
       "stale": false,
       "tickers": {
         "SPX": "SPY",
@@ -20,7 +20,7 @@
         "CASH": "SGOV"
       },
       "ticker_note": "장부는 지수·자산군 이름으로 적혀 있어서 매수 가능한 티커로 바꿔 표시한다. SPX는 SPY, B10은 TLT, GOLD는 GLD, COM은 DBC, USD는 UUP, CASH는 SGOV로 근사한 값이다.",
-      "source_commit_time": "2026-12-01T22:35:41+09:00",
+      "source_commit_time": "2026-12-02T23:30:27+09:00",
       "rows": {
         "C0": {
           "leverage": 1.0,
@@ -39,17 +39,24 @@
         }
       },
       "equity_end": "2026-11-30",
-      "equity_note": "곡선은 2004-01-02~2026-11-30 5,764행이고 결정일과 같은 날에서 끝난다. 창 끝은 지난달 마지막 거래일로 자동으로 잡는다. 창을 늘려도 2026-08-31 까지 잘라 q054 발표값(15.33/-29.98, 14.03/-29.82)과 대조하고, 어긋나면 멈춘다(이번 차이 0.0%p). 창이 길어져 CAGR 은 EQ3T 14.45%, LB1 13.57% 로 표시된다.",
+      "curve_ends": {
+        "B0": "2026-11-30",
+        "B1": "2026-11-30",
+        "C0": "2026-11-30",
+        "EQ3T": "2026-11-30",
+        "LB1": "2026-11-30"
+      },
+      "equity_note": "곡선은 2004-01-02~2026-11-30 5,764행이다. 2026-12-02 저녁 커밋 f771437 에서 집행 가정을 다음날 시가에서 당일 종가(MOC)로 바꿔 곡선 전체를 다시 계산했다. 그래서 과거 구간 값도 어제 보드와 다르다(C0 +0.55·EQ3T +0.39·LB1 +0.57%p, 창 2004-01-02~2026-11-30). 비중 장부는 바뀌지 않았다(결정일 2026-11-30, 적용 2026-12). 공표 CAGR 은 C0 13.04%, EQ3T 14.84%, LB1 14.14%다.",
       "books_note": "책 목록은 meta/books_quant.csv 다. finance-lab projects/quant/knowledge/board/books.csv 사본."
     },
     "coin": {
       "file": "weights/coin_latest.csv",
-      "decision_date": "2026-12-01",
-      "asof": "2026-12-01",
+      "decision_date": "2026-12-02",
+      "asof": "2026-12-02",
       "applies_from": "2026-12",
       "source": "finance-lab projects/coin/knowledge/board/weights_latest.csv",
-      "source_commit": "477a1ac",
-      "source_commit_time": "2026-12-02T09:14:03+09:00",
+      "source_commit": "a6d649d",
+      "source_commit_time": "2026-12-03T09:14:12+09:00",
       "rows": {
         "R0131": {
           "name": "BTC 코어 추세",
@@ -70,11 +77,18 @@
       },
       "stale": false,
       "net_note": "R0131 alt_sleeve는 롱 0.026140·숏 0.026141의 달러중립 슬리브다. gross는 슬리브 총노출 0.052281, net 0. asset 열 alt_sleeve 5.2281%는 총노출 크기이고 방향은 net으로 읽는다. cash 94.7719%.",
-      "equity_end": "2026-12-01",
+      "equity_end": "2026-12-02",
+      "curve_ends": {
+        "B0": "2026-12-02",
+        "B1": "2026-11-30",
+        "B2": "2026-12-02",
+        "R0131": "2026-11-27",
+        "C032": "2026-10-31"
+      },
       "sleeve_date": "2026-11-29",
-      "equity_note": "곡선은 2017-08-16~2026-12-01 3,395행이다. 열마다 끝이 다르다. B0 와 B2 는 12-01까지 왔고, B1 은 현금 계열 DTB3 원자료가 11-30에서 멈춰 하루 이르다. R0131 은 엔진에 동봉된 공개 성과 계열이 11-27에서 끝난다. C032 는 역산 입력인 슬리브 월별 수익 r3_ret.csv 가 10-31에서 멈춰 있다. 붙일 때는 겹치는 구간의 일별 수익이 출판 곡선과 같은지 먼저 확인하고(최대 차이 1e-6 수준) 맞을 때만 잇는다. R0131 을 공개 계열 재생성으로 12-01까지 잇거나, C032 를 엔진에서 직접 돌려 계열을 내는 일은 YJK 결정 대기다.",
+      "equity_note": "곡선은 2017-08-16~2026-12-02 3,396행이다. 열마다 끝이 다르다. B0 와 B2 는 2026-12-02까지 왔고, B1 은 현금 계열 DTB3 원자료가 2026-11-30에서 멈춰 이틀 이르다. R0131 은 엔진에 동봉된 공개 성과 계열이 2026-11-27에서 끝난다. C032 는 역산 입력인 슬리브 월별 수익 r3_ret.csv 가 2026-10-31에서 멈춰 있다. 붙일 때는 겹치는 구간의 일별 수익이 출판 곡선과 같은지 먼저 확인하고 맞을 때만 잇는다. R0131 을 공개 계열 재생성으로 잇거나 C032 를 엔진에서 직접 돌리는 일은 YJK 결정 대기다.",
       "sleeve_file_date": "2026-11-29",
-      "sleeve_note": "슬리브는 일요일 리밸런스이고 비중을 일별로 이월한다. 화면의 ALT 구성은 2026-11-29 리밸런스 8종목이다. 다음 리밸런스는 2026-12-06 이다. 구성일과 결정일이 다른 것은 정상이다(12-01은 화요일).",
+      "sleeve_note": "슬리브는 일요일 리밸런스이고 비중을 일별로 이월한다. 화면의 ALT 구성은 2026-11-29 리밸런스 8종목이다. 다음 리밸런스는 2026-12-06 이다. 구성일이 결정일보다 앞선 것은 정상이다(결정일 2026-12-02, 직전 리밸런스 2026-11-29).",
       "books_note": "책 목록은 meta/books_coin.csv 다. finance-lab projects/coin/knowledge/board/books.csv 사본."
     }
   }
