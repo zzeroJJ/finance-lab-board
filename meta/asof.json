@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-05T00:23:12Z",
+  "generated_at": "2026-12-06T00:20:00Z",
   "generated_by": "Finance-lab-Manager",
   "note": "이 파일은 보드가 읽을 사본이다. 계산은 finance-lab 저장소에서 한다.",
   "books": {
@@ -51,12 +51,12 @@
     },
     "coin": {
       "file": "weights/coin_latest.csv",
-      "decision_date": "2026-12-04",
-      "asof": "2026-12-04",
+      "decision_date": "2026-12-05",
+      "asof": "2026-12-05",
       "applies_from": "2026-12",
       "source": "finance-lab projects/coin/knowledge/board/weights_latest.csv",
-      "source_commit": "09799a4",
-      "source_commit_time": "2026-12-05T09:11:58+09:00",
+      "source_commit": "902c24b",
+      "source_commit_time": "2026-12-06T09:13:25+09:00",
       "rows": {
         "R0131": {
           "name": "BTC 코어 추세",
@@ -77,18 +77,18 @@
       },
       "stale": false,
       "net_note": "R0131 alt_sleeve는 롱 0.026140·숏 0.026141의 달러중립 슬리브다. gross는 슬리브 총노출 0.052281, net 0. asset 열 alt_sleeve 5.2281%는 총노출 크기이고 방향은 net으로 읽는다. cash 94.7719%.",
-      "equity_end": "2026-12-04",
+      "equity_end": "2026-12-05",
       "curve_ends": {
-        "B0": "2026-12-04",
+        "B0": "2026-12-05",
         "B1": "2026-12-03",
-        "B2": "2026-12-04",
-        "R0131": "2026-12-04",
+        "B2": "2026-12-05",
+        "R0131": "2026-12-05",
         "C032": "2026-10-31"
       },
       "sleeve_date": "2026-11-29",
-      "equity_note": "열마다 곡선 끝이 다르다. B1 은 미 재무부 DTB3 공표가 하루 늦어 결정일보다 하루 이르다. C032 는 역산 입력인 슬리브 월별 수익 r3_ret.csv 가 2026-10-31에서 멈춰 있어 그대로다. R0131 은 2026-11-28부터 엔진 sleeve.py --series 가 내는 계열로 공표 이력(2026-11-27까지) 뒤를 매일 잇는다. 재현 차이는 일별 최대 1.6e-3 이고 공표 이력은 바꾸지 않는다. B0·B1·B2 는 겹치는 구간의 일별 수익이 출판 곡선과 같은지 확인하고 맞을 때만 잇는다.",
+      "equity_note": "열마다 곡선 끝이 다르다. B1 은 미 재무부 DTB3 공표가 이틀 늦어(fred dtb3 끝 2026-12-03) 결정일보다 이르다. C032 는 역산 입력인 슬리브 월별 수익 r3_ret.csv 가 2026-10-31에서 멈춰 있어 그대로다. R0131 은 2026-11-28부터 엔진 sleeve.py --series 가 내는 계열로 공표 이력(2026-11-27까지) 뒤를 매일 잇는다. 재현 차이는 일별 최대 1.6e-3 이고 공표 이력은 바꾸지 않는다. B0·B1·B2 는 겹치는 구간의 일별 수익이 출판 곡선과 같은지 확인하고 맞을 때만 잇는다.",
       "sleeve_file_date": "2026-11-29",
-      "sleeve_note": "슬리브는 일요일 리밸런스이고 비중을 일별로 이월한다. 구성일과 종목 수는 sleeve_date 와 equity/coin_sleeve_latest.csv 를 본다. 구성일이 결정일보다 앞서는 것은 정상이다. 다음 리밸런스는 2026-12-06 이다.",
+      "sleeve_note": "슬리브는 일요일 리밸런스이고 비중을 일별로 이월한다. 구성일과 종목 수는 sleeve_date 와 equity/coin_sleeve_latest.csv 를 본다. 구성일이 결정일보다 앞서는 것은 정상이다. 파일은 아직 2026-11-29 구성이고, 2026-12-06 리밸런스분은 코인봇이 다음 실행에서 낸다.",
       "books_note": "책 목록은 meta/books_coin.csv 다. finance-lab projects/coin/knowledge/board/books.csv 사본."
     }
   }
