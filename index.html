@@ -56,13 +56,12 @@
   .sleeve th:nth-child(4), .sleeve td:nth-child(4) { width: 23%; }
   .frontier { margin-top: 14px; border-top: 1px solid var(--line); padding-top: 12px; }
   .frontier table { table-layout: fixed; }
-  .frontier th:nth-child(1), .frontier td:nth-child(1) { width: 26%; }
-  .frontier th:nth-child(2), .frontier td:nth-child(2) { width: 10%; text-align: left; }
+  .frontier th:nth-child(1), .frontier td:nth-child(1) { width: 30%; }
+  .frontier th:nth-child(2), .frontier td:nth-child(2) { width: 14%; text-align: left; }
   .frontier th:nth-child(3), .frontier td:nth-child(3),
   .frontier th:nth-child(4), .frontier td:nth-child(4),
-  .frontier th:nth-child(5), .frontier td:nth-child(5) { width: 12%; }
-  .frontier th:nth-child(6), .frontier td:nth-child(6) { width: 10%; }
-  .frontier th:nth-child(7), .frontier td:nth-child(7) { width: 18%; font-size: 12px; color: var(--dim); }
+  .frontier th:nth-child(5), .frontier td:nth-child(5) { width: 14%; }
+  .frontier th:nth-child(6), .frontier td:nth-child(6) { width: 14%; font-size: 12px; color: var(--dim); }
   .legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 12px; color: var(--dim); margin: 6px 0 2px; }
   .legend b { font-weight: 600; color: var(--text); font-size: 12px; }
   .legend i { display: inline-block; width: 10px; height: 2px; vertical-align: middle; margin-right: 6px; border-radius: 2px; }
@@ -243,25 +242,7 @@ function renderSleeve(el, rows, asof) {
   el.appendChild(box);
 }
 
-function monthlyMDD(rows, col) {
-  // 월말 종가만 뽑아 다시 잰 낙폭. 같은 곡선을 성기게 표본해 월중 저점을 지나친다.
-  const last = new Map();
-  for (const r of rows) {
-    const v = Number(r[col]);
-    if (!r.date || !isFinite(v) || v <= 0) continue;
-    last.set(r.date.slice(0, 7), v);
-  }
-  let peak = 0, mdd = 0;
-  for (const k of Array.from(last.keys()).sort()) {
-    const v = last.get(k);
-    if (v > peak) peak = v;
-    const dd = v / peak - 1;
-    if (dd < mdd) mdd = dd;
-  }
-  return peak > 0 ? mdd : NaN;
-}
-
-function renderFrontier(el, cfg, rows, list, eqRows) {
+function renderFrontier(el, cfg, rows, list) {
   if (!rows.length) return;
   const order = { strategy: 0, c0: 1, benchmark: 2 };
   const shown = rows.filter(r => { const b = findBook(list, r.book); return !b || b.frontier; });
@@ -277,31 +258,22 @@ function renderFrontier(el, cfg, rows, list, eqRows) {
   box.appendChild(h);
 
   const t = document.createElement("table");
-  t.innerHTML = "<thead><tr><th>책</th><th>구분</th><th>CAGR</th><th>MDD 일별</th><th>MDD 월말</th><th>Calmar</th><th>창</th></tr></thead>";
+  t.innerHTML = "<thead><tr><th>책</th><th>구분</th><th>CAGR</th><th>MDD</th><th>Calmar</th><th>창</th></tr></thead>";
   const tb = document.createElement("tbody");
   sorted.forEach(r => {
     const cagr = Number(r.cagr), mdd = Number(r.mdd), cal = Number(r.calmar);
-    const mddM = eqRows ? monthlyMDD(eqRows, r.book) : NaN;
     const kind = (r.kind || "").toLowerCase();
     const tr = document.createElement("tr");
     tr.innerHTML = "<td>" + (r.name || r.book) + "</td>" +
       "<td>" + (KIND[kind] || r.kind || "") + "</td>" +
       '<td class="' + (cagr < 0 ? "neg" : "") + '">' + (isFinite(cagr) ? (cagr * 100).toFixed(1) + "%" : "") + "</td>" +
       '<td class="' + (mdd < 0 ? "neg" : "") + '">' + (isFinite(mdd) ? (mdd * 100).toFixed(1) + "%" : "") + "</td>" +
-      '<td class="' + (mddM < 0 ? "neg dim" : "dim") + '">' + (isFinite(mddM) ? (mddM * 100).toFixed(1) + "%" : "") + "</td>" +
       "<td>" + (r.calmar !== "" && isFinite(cal) ? cal.toFixed(2) : "") + "</td>" +
       "<td>" + [(r.start || "").slice(0, 7), (r.end || "").slice(0, 7)].filter(Boolean).join("~") + "</td>";
     tb.appendChild(tr);
   });
   t.appendChild(tb);
   box.appendChild(t);
-
-  const f = document.createElement("div");
-  f.className = "foot";
-  f.innerHTML = "MDD 두 열은 같은 곡선을 두 기준으로 잰 값이다. 일별은 매일, 월말은 그달 마지막 행만 뽑았다. " +
-    "월말 표본은 월중 저점을 지나쳐 낙폭을 얕게 잰다. 운용에서 보는 낙폭은 일별 열이다. " +
-    "CAGR과 창·연율화는 frontier 파일 규약(행수/252)을 그대로 쓴다.";
-  box.appendChild(f);
   el.appendChild(box);
 }
 
@@ -500,20 +472,18 @@ async function loadBook(id) {
     }
   }
 
-  let eqRows = null;
   try {
-    const eq = await getCSV(cfg.equity);
-    eqRows = eq.rows;
-    renderCharts(chartHost, cfg, eq.rows, list);
+    const f = await getCSV(cfg.frontier);
+    renderFrontier(frontierHost, cfg, f.rows, list);
   } catch (e) {
-    chartHost.innerHTML = '<div class="empty">백테스트 곡선 없음: ' + cfg.equity + "</div>";
+    frontierHost.innerHTML = '<div class="empty">프론티어 표 없음: ' + cfg.frontier + "</div>";
   }
 
   try {
-    const f = await getCSV(cfg.frontier);
-    renderFrontier(frontierHost, cfg, f.rows, list, eqRows);
+    const eq = await getCSV(cfg.equity);
+    renderCharts(chartHost, cfg, eq.rows, list);
   } catch (e) {
-    frontierHost.innerHTML = '<div class="empty">프론티어 표 없음: ' + cfg.frontier + "</div>";
+    chartHost.innerHTML = '<div class="empty">백테스트 곡선 없음: ' + cfg.equity + "</div>";
   }
 }
 
