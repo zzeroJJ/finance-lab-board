@@ -493,7 +493,7 @@ const SEASON_FILES = { episodes: "seasonality/episodes.csv", signals: "seasonali
 const DOWS = ["일", "월", "화", "수", "목", "금", "토"];
 const SHORT = { PH_PRE: "휴장전일", T7: "7월", SANTA: "산타", TOM: "TOM",
   WOM1xDOWF: "1주금", WOM1xDOWW: "1주수", WOM5xDOWW: "5주수", FOMC: "FOMC",
-  REBOUND: "급락후" };
+  REBOUND: "급락후", PRE2: "FOMC-2", MF_Q4: "중간선거4Q" };
 
 function ymd(y, m, d) {
   return y + "-" + String(m).padStart(2, "0") + "-" + String(d).padStart(2, "0");
@@ -522,7 +522,7 @@ function renderSeason(el, eps, sigs, hols) {
 
   const first = eps.length ? eps[0] : null;
   meta.innerHTML = "astro 계절성 마스크 " + sigs.length + "개 · 표본 1928-01-03~2026-10-22 · " +
-    "<span title='astro e364: f ≥ +10bp 마스크 9개'>e364</span>";
+    "<span title='e364 9개(포트폴리오 마스크) + e375·e376 후보 2개(WATCH(강) 상한)'>e364 9개 + e375·e376 후보 2개</span>";
 
   const calHost = document.createElement("div");
   const schedHost = document.createElement("div");
@@ -653,7 +653,7 @@ function renderSeason(el, eps, sigs, hols) {
       "f는 마스크 날 평균 수익 − 그 외 날 평균 수익(bp/일). σ비는 마스크 날 표준편차 ÷ 그 외 날 표준편차이고 1보다 작으면 변동성이 낮다. " +
       "주황색 σ비는 1 이상이다. 마스크 수익은 그날의 종가수익이므로 전 거래일 종가에 사서 마지막 마스크 날 종가에 판다. " +
       "급락 다음 날(REBOUND)은 전일 −4σ 급락이 있어야 발동하므로 달력에 미리 박지 않았다. " +
-      "FOMC 일정은 2026-12-09까지 확정, 2027년 일곱 날(1/27, 3/17, 4/28, 6/9, 7/28, 9/15, 11/17)은 잠정이다. 2027-10-26~27 회의는 전략 논의라 결정 발표가 없어 넣지 않았다. 마스크 9개는 표본 안에서 f가 큰 것을 골라 합친 것이라 이 수치는 상한이다(e364 §6)." +
+      "FOMC 일정은 2026-12-09까지 확정, 2027년 일곱 날(1/27, 3/17, 4/28, 6/9, 7/28, 9/15, 11/17)은 잠정이다. 2027-10-26~27 회의는 전략 논의라 결정 발표가 없어 넣지 않았다. 앞 9개(e364)는 표본 안에서 f가 큰 것을 골라 합친 것이라 이 수치는 상한이다(e364 §6). 뒤 2개는 후보이고 등급은 WATCH(강) 상한이다. FOMC 이틀 전(PRE2)은 포트폴리오에 조건부 편입, 중간선거해 10~12월(MF_Q4)은 읽기 전용이며 아직 포트폴리오 마스크가 아니다." +
       "</div>");
   }
 
