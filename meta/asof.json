@@ -1,7 +1,7 @@
 {
-  "generated_at": "2026-12-23T00:15:00Z",
-  "generated_by": "Finance-lab-Manager",
-  "note": "이 파일은 보드가 읽을 사본이다. 계산은 finance-lab 저장소에서 한다.",
+  "generated_at": "2026-12-24T12:43:55Z",
+  "generated_by": "GitHub Actions daily-board",
+  "note": "이 파일은 보드가 읽을 사본이다. 계산은 finance-lab 저장소에서 한다. GitHub Actions tools/ci/publish_board.py 가 만든다.",
   "books": {
     "quant": {
       "file": "weights/quant_latest.csv",
@@ -10,6 +10,7 @@
       "applies_from": "2026-12",
       "source": "finance-lab projects/quant/knowledge/board/weights_latest.csv",
       "source_commit": "1094e396",
+      "source_commit_time": "2026-12-22T22:15:19+09:00",
       "stale": false,
       "tickers": {
         "SPX": "SPY",
@@ -20,7 +21,6 @@
         "CASH": "SGOV"
       },
       "ticker_note": "장부는 지수·자산군 이름으로 적혀 있어서 매수 가능한 티커로 바꿔 표시한다. SPX는 SPY, B10은 TLT, GOLD는 GLD, COM은 DBC, USD는 UUP, CASH는 SGOV로 근사한 값이다.",
-      "source_commit_time": "2026-12-22T22:15:19+09:00",
       "rows": {
         "C0": {
           "leverage": 1.0,
@@ -46,7 +46,7 @@
         "EQ3T": "2026-11-30",
         "LB1G": "2026-11-30"
       },
-      "equity_note": "곡선은 2004-01-02 부터 결정일 2026-11-30까지다. 집행 가정은 당일 종가(MOC), 비용 0, 조달 2.0%/yr 이다. 2026-12-22 22:15 커밋 1094e396 에서 YJK 지시로 책의 LB1A 를 LB1G(1년물 금리 급등 게이트, q283 κ0.50)로 바꿨다. LB1G 는 LB1A 하루 수익에 노출 배율 1−0.5 f 를 곱한 것이다(f 는 DGS1 63거래일 변화의 확장창 z를 0~2로 잘라 2로 나눈 값, 최소 252관측, 보드 거래일 격자 ffill 5일, 결측 0, 하루 지연. 줄어든 노출은 현금으로 본다). LB1G 15.52%/-20.70%(Calmar 0.7497, 배율 1.61), 대 LB1A 15.21%/-23.39%(0.6501)로 ΔCAGR +0.31%p, ΔMDD +2.69%p 다. 5bp 비용에서 15.45%/-20.72%. EQ3T 13.28%/-23.65%(0.5614, 배율 1.761), C0 13.04%/-26.39%(0.4939), B0 10.69%/-55.25%(0.1934), B1 7.90%/-32.61%(0.2421)는 그대로다. 비중 장부도 LB1G 행으로 바뀌어 gross 2.164757, net 1.000001, SPX 0.680487, B10 0.09235, GOLD 0, COM 0.042557, USD 0.766985, CASH -0.582378 이다(결정일 2026-11-30 f 0.3377, g 0.8312). 책 구성은 2026-12-20 01:05 커밋 9d15c9a 에서 YJK 지시로 EQ3T 를 빼고 LB1A(LB1 + 1/2*(C0A - C0), q203 A 브레드스, 배율 1.61)를 올렸고, 같은 날 20:57 커밋 3ce1d3d 에서 YJK 지시로 LB1 을 빼고 EQ3T 를 복원해 책은 B0·B1·C0·EQ3T·LB1G 다섯이다.",
+      "equity_note": "곡선은 2004-01-02 부터 결정일 2026-11-30까지다. 프론티어는 B0 10.69%/-55.25%(Calmar 0.1934), B1 7.90%/-32.61%(Calmar 0.2421), C0 13.04%/-26.39%(Calmar 0.4939), EQ3T 13.28%/-23.65%(Calmar 0.5614), LB1G 15.52%/-20.70%(Calmar 0.7497) 다. 연수는 (end-start).days/365.25 이고 +1 을 쓰지 않는다.",
       "books_note": "책 목록은 meta/books_quant.csv 다. finance-lab projects/quant/knowledge/board/books.csv 사본."
     },
     "coin": {
@@ -56,7 +56,7 @@
       "applies_from": "2026-12",
       "source": "finance-lab projects/coin/knowledge/board/weights_latest.csv",
       "source_commit": "6449a94f",
-      "source_commit_time": "2026-12-23T09:12:19+09:00",
+      "source_commit_time": "2026-12-23T09:12:23+09:00",
       "rows": {
         "R0131": {
           "name": "BTC 코어 추세",
@@ -76,7 +76,7 @@
         }
       },
       "stale": false,
-      "net_note": "R0131 alt_sleeve는 롱 0.024970·숏 0.024970의 달러중립 슬리브다. gross는 슬리브 총노출 0.049941, net 0. asset 열 alt_sleeve 4.9941%는 총노출 크기이고 방향은 net으로 읽는다. cash 95.0059%.",
+      "net_note": "R0131 alt_sleeve 4.9941%는 슬리브 총노출이고 방향은 net으로 읽는다. gross 4.9941%, net 0.0000%, cash 95.0059%.",
       "equity_end": "2026-12-22",
       "curve_ends": {
         "B0": "2026-12-22",
@@ -86,9 +86,9 @@
         "C032": "2026-12-22"
       },
       "sleeve_date": "2026-12-20",
-      "equity_note": "곡선 B0·B1·B2·R0131·C032 다섯 열이 모두 결정일 2026-12-22까지 온다. 곡선 레벨은 R0131 13.735681(-0.4695%), B0 11.209539(+6.6291%), B1 1.279362(+0.0119%), B2 5.121821(+3.9887%), C032 11.298682(+0.3185%, 2026-12-22) 이다. 2026-12-17 커밋 ba58935 에서 C032 하루 지연을 고친 뒤 다섯 열이 같은 날짜로 온다. B1 은 재무부 DTB3 2026-12-22 관측 4.34%를 쓴다(전일과 같은 값, 보충할 날 없음). R0131 은 2026-12-07 커밋 f821499 에서 2020-04-12=1.0 으로 다시 계산한 계열(A1)이다. 프론티어는 R0131 47.90%/-21.05%(Calmar 2.2758), B0 29.51%/-83.19%(Calmar 0.3547), B1 2.67%/0.00%, B2 19.10%/-93.97%(Calmar 0.2032), C032 43.65%/-22.07%(Calmar 1.9781) 다. 연수는 (end-start).days/365.25 이고 +1 을 쓰지 않는다. B0·B1·B2 는 겹치는 구간의 일별 수익이 출판 곡선과 같을 때만 잇는다.",
       "sleeve_file_date": "2026-12-20",
-      "sleeve_note": "슬리브는 일요일 리밸런스이고 비중을 일별로 이월한다. 마지막 리밸런스는 2026-12-20 이며 12-13 구성에서 PIEVERSE(long)·SNDK(short)·SOXL(short)이 빠지고 INIT(long)·SOXS(short)·BLESS(short)이 들어왔다. 롱 INIT 0.9101%·BTW 0.7351%·FIGHT 0.5017%·SNXX 0.3501%. 숏 EVAA 0.0999%·SOXS 0.5527%·BLESS 0.6004%·MSTR 1.2440%. 총노출 0.049940. 다음 리밸런스는 2026-12-27 이다.",
+      "equity_note": "곡선 B0, B1, B2, R0131, C032 이 결정일 2026-12-22까지 온다. 곡선 레벨은 B0 11.209539(+6.6291%), B1 1.279362(+0.0119%), B2 5.121821(+3.9887%), R0131 13.735681(-0.4695%), C032 11.298682(+0.3185%) 이다. 프론티어는 B0 29.51%/-83.19%(Calmar 0.354700), B1 2.67%/0.00%, B2 19.10%/-93.97%(Calmar 0.203200), R0131 47.90%/-21.05%(Calmar 2.275800), C032 43.65%/-22.07%(Calmar 1.978100) 다. 연수는 (end-start).days/365.25 이고 +1 을 쓰지 않는다.",
+      "sleeve_note": "슬리브는 일요일 리밸런스이고 비중을 일별로 이월한다. 마지막 리밸런스는 2026-12-20 이다. 롱 INIT 0.91%·BTW 0.74%·FIGHT 0.50%·SNXX 0.35%. 숏 EVAA 0.10%·SOXS 0.55%·BLESS 0.60%·MSTR 1.24%. 총노출 4.9940%.",
       "books_note": "책 목록은 meta/books_coin.csv 다. finance-lab projects/coin/knowledge/board/books.csv 사본."
     }
   }
