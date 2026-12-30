@@ -4,5 +4,5 @@ order,book,name,kind,color,weights,chart,frontier,source,spec
 3,B2,ETH 바이앤홀드,benchmark,#8892a0,0,1,1,curve,B2
 4,R0131,BTC 코어 추세,strategy,#5aa9ff,1,1,1,curve,R0131
 5,C032,BTC 코어 단독,strategy,#f0a35e,1,1,1,derived,c032
-6,C341,C341 DM 이중 게이트,strategy,#7c5cff,0,1,1,derived,c341
-7,C347,C347 DM 듀얼 타임프레임,strategy,#2ca02c,0,1,1,derived,c347
+6,C341,C341 DM 이중 게이트,strategy,#7c5cff,1,1,1,derived,c341
+7,C347,C347 DM 듀얼 타임프레임,strategy,#2ca02c,1,1,1,derived,c347
